@@ -472,6 +472,8 @@ code { padding: 1px 6px; border-radius: 6px; background: var(--mist); color: var
 .legal-body p, .legal-body ul { margin-top: 12px; color: var(--muted); }
 .legal-body ul { padding-left: 22px; }
 .legal-body li + li { margin-top: 8px; }
+.legal-toc { margin-top: 16px; padding-left: 22px; color: var(--muted); }
+.legal-toc li + li { margin-top: 4px; }
 .legal-body strong { color: var(--ink); font-weight: 600; }
 .legal-body a { color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
 
