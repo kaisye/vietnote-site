@@ -86,6 +86,43 @@
     guide.addEventListener('close', () => video?.pause())
   })
 
+  // Opened inside Zalo, Facebook, Messenger, TikTok… on Android: their browser refuses the APK
+  // ("định dạng tập tin không được hỗ trợ"). Ask Android to open the link in a real browser,
+  // and say how to do it by hand in case the app blocks that.
+  const inApp = /Android/i.test(agent) && /Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|musical_ly|Bytedance|TikTok|; wv\)/i.test(agent)
+  const apkLinks = document.querySelectorAll('a[href="/download/android"]')
+  if (inApp && apkLinks.length) {
+    const url = new URL('/download/android', location.href)
+    const help = document.createElement('dialog')
+    help.className = 'guide'
+    help.setAttribute('aria-labelledby', 'apk-help-title')
+    help.innerHTML = `
+      <button class="guide-close" type="button" data-close aria-label="Đóng">×</button>
+      <h2 id="apk-help-title" style="padding: 0 36px">Mở bằng trình duyệt để tải</h2>
+      <p class="section-lead">Trình duyệt trong ứng dụng này không cho tải tệp cài Android.</p>
+      <ol class="install-steps">
+        <li>Bấm <b>⋮</b> hoặc <b>···</b> ở góc trên bên phải.</li>
+        <li>Chọn <b>Mở bằng trình duyệt</b> (hoặc <b>Mở trong Chrome</b>).</li>
+        <li>Bấm <b>Android</b> lần nữa để tải <b>VietNote.apk</b>.</li>
+      </ol>
+      <p class="fine">Hoặc <a href="#" data-copy>sao chép link tải</a> rồi dán vào Chrome.</p>`
+    document.body.append(help)
+    const copy = help.querySelector('[data-copy]')
+    copy.addEventListener('click', event => {
+      event.preventDefault()
+      navigator.clipboard?.writeText(url.href).then(() => { copy.textContent = 'đã sao chép link tải' }).catch(() => {})
+    })
+    help.addEventListener('click', event => {
+      if (event.target === help || event.target.closest('[data-close]')) help.close()
+    })
+    apkLinks.forEach(link => link.addEventListener('click', event => {
+      event.preventDefault()
+      if (typeof help.showModal === 'function') help.showModal()
+      else help.setAttribute('open', '')
+      location.href = `intent://${url.host}${url.pathname}#Intent;scheme=https;action=android.intent.action.VIEW;end`
+    }))
+  }
+
   const pricing = document.querySelector('[data-pricing]')
   if (pricing && config) {
     rpc('credit_offers').catch(() => []).then(offers => {
