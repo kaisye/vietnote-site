@@ -591,3 +591,4 @@ code { padding: 1px 6px; border-radius: 6px; background: var(--mist); color: var
   .feat p { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .feat { animation: none; } }
+.footer .footer-legal { flex-basis: 100%; margin: 4px 0 0; font-size: 12.5px; line-height: 1.6; }
